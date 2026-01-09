@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librería Dockerizada</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; max-width: 400px; }
+        h1 { color: #333; }
+        .precio { color: #e91e63; font-size: 1.5rem; font-weight: bold; margin-top: 10px; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>📚 Oferta del Día</h1>
+        <div id="contenido">
+            <p class="loading">Cargando oferta desde Firebase...</p>
+        </div>
+    </div>
+
+    <script type="module">
+        // Importamos las funciones necesarias (usando versión compatible 9.22.0)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // Credenciales (Copiadas de lo que me enviaste)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAzHNXpn2IGcthmSFCjqBEY8hwGeWff3M8",
+            authDomain: "docker-libreria-demo.firebaseapp.com",
+            projectId: "docker-libreria-demo",
+            storageBucket: "docker-libreria-demo.firebasestorage.app",
+            messagingSenderId: "355918334902",
+            appId: "1:355918334902:web:9df94d694fad28da5a8f17"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Función para obtener el libro
+        async function obtenerOferta() {
+            const contenidoDiv = document.getElementById('contenido');
+            
+            try {
+                // Referencia a colección: 'tienda', documento: 'oferta_dia'
+                const docRef = doc(db, "tienda", "oferta_dia");
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    contenidoDiv.innerHTML = `
+                        <h2>${data.mensaje}</h2>
+                        <p class="precio">¡Solo hoy!</p>
+                    `;
+                } else {
+                    contenidoDiv.innerHTML = "<p>No hay oferta disponible hoy.</p>";
+                    console.log("No se encontró el documento.");
+                }
+            } catch (error) {
+                console.error("Error conectando a Firebase:", error);
+                contenidoDiv.innerHTML = "<p style='color:red'>Error de conexión.</p>";
+            }
+        }
+
+        obtenerOferta();
+    </script>
+</body>
+</html>
